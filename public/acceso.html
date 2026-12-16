@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#071426">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; connect-src 'self' https://reyddtiwgkewqbfvndvn.supabase.co wss://reyddtiwgkewqbfvndvn.supabase.co https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<title>Accesos del equipo · Rifa Laptop</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/acceso.js"></script>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<header class="masthead"><a class="brand" href="/"><span class="brand-mark">✦</span><span>RIFA LAPTOP<small>ACCESO DEL EQUIPO</small></span></a><a class="text-button" href="/">Ir al tablero ↗</a></header>
+<main>
+<section class="hero"><span class="eyebrow">ACCESOS PRIVADOS</span><h1>Todo listo para<br><em>comenzar el viaje.</em></h1></section>
+<section class="login panel">
+<span id="mode-label" class="eyebrow">COMPROBANDO ACCESO</span>
+<h2 id="access-title">Un momento…</h2>
+<p id="access-description">Estamos comprobando la conexión.</p>
+<form id="access-form" hidden>
+<label for="access-email">Correo electrónico</label>
+<input id="access-email" type="email" autocomplete="username" maxlength="254" required placeholder="Tu correo">
+<label for="access-password">Contraseña</label>
+<input id="access-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Al menos 12 caracteres">
+<div id="confirmation">
+<label for="access-confirm">Repite la contraseña</label>
+<input id="access-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+</div>
+<button id="access-submit" class="gold-button" type="submit">Continuar ↗</button>
+</form>
+<p id="access-message" class="error-message" role="status" aria-live="polite"></p>
+<p id="access-success" hidden class="small"></p>
+<a id="access-board" class="gold-button" href="/" hidden>Entrar al tablero ↗</a>
+<button id="access-logout" class="text-button" type="button" hidden>Cerrar sesión</button>
+<p class="small">Este apartado solo administra el acceso del equipo. No registra compradores, teléfonos ni pagos.</p>
+</section>
+</main>
+<footer><span class="brand-mark">✦</span><p>RIFA LAPTOP · VIAJE A EUROPA</p></footer>
+</body></html>
