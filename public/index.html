@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071426">
+  <meta name="description" content="Una laptop. Doscientas oportunidades. Ayúdanos a hacer realidad nuestro viaje a Europa.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; connect-src 'self' https://reyddtiwgkewqbfvndvn.supabase.co wss://reyddtiwgkewqbfvndvn.supabase.co https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+  <title>Rifa Laptop · Un viaje empieza contigo</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="staging-banner" class="staging-banner" hidden>ENTORNO DE PRUEBAS · NO USAR PARA VENTAS REALES</div>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="Rifa Laptop, inicio"><span class="brand-mark" aria-hidden="true">✦</span><span>RIFA LAPTOP<small>UN VIAJE EMPIEZA CONTIGO</small></span></a>
+    <div class="header-actions"><span id="connection" class="connection">Conectando</span><button id="logout" class="text-button" hidden>Salir</button></div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <span class="eyebrow">UNA LAPTOP · 200 BOLETOS</span>
+      <h1 id="hero-title">Tu suerte.<br><em>Nuestro próximo destino.</em></h1>
+      <p>Elige tu boleto, descubre tu aportación y<br class="desktop-br"> sé parte de nuestro viaje a Europa.</p>
+      <div class="hero-rule"><span></span><svg viewBox="0 0 80 60" aria-hidden="true"><rect x="14" y="7" width="52" height="35" rx="3"/><path d="M14 42 5 51h70l-9-9M32 51h16M27 19h25M27 25h18"/></svg><span></span></div>
+    </section>
+    <section id="configuration" class="notice" hidden>
+      <h2>Estamos preparando este viaje</h2>
+      <p>La conexión con la rifa todavía no está configurada. No se ha cambiado ningún boleto.</p>
+      <p class="small">El organizador debe conectar el proyecto de Supabase antes de abrir las ventas.</p>
+    </section>
+    <section id="login" class="login panel" hidden>
+      <span class="eyebrow">ACCESO DEL EQUIPO</span>
+      <h2>Bienvenido a bordo</h2>
+      <p>Entra con el acceso que te compartió el organizador.</p>
+      <form id="login-form">
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" autocomplete="username" required maxlength="254" placeholder="Tu correo">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Tu contraseña">
+        <button id="login-submit" class="gold-button" type="submit">Entrar al tablero <span aria-hidden="true">↗</span></button>
+        <p id="login-error" class="error-message" role="alert"></p>
+      </form>
+      <p class="small">Acceso privado para vendedores. No se necesita ChatGPT.</p>
+    </section>
+    <section id="raffle" hidden aria-labelledby="board-title">
+      <div class="stats" aria-label="Progreso del tablero">
+        <div><strong id="available">—</strong><span>DISPONIBLES</span></div>
+        <div><strong id="revealed">—</strong><span>DESCUBIERTOS</span></div>
+        <div><strong id="total">—</strong><span>IMPORTE DESCUBIERTO</span></div>
+      </div>
+      <div id="pending-mapping" class="notice small" hidden>Estamos conservando el tablero original. Los boletos nuevos se abrirán cuando se complete su configuración.</div>
+      <div id="offline-notice" class="notice small" hidden>Estamos recuperando la conexión. Para cuidar tu boleto, espera a que aparezca «En vivo» antes de raspar.</div>
+      <div class="board-heading"><div><span class="eyebrow">TU PRÓXIMA OPORTUNIDAD</span><h2 id="board-title">Elige tu boleto</h2></div><span class="board-count">A–T / 1–10</span></div>
+      <div class="legend" aria-label="Estados de los boletos"><span><i class="legend-available"></i>Disponible</span><span><i class="legend-reserved"></i>En manos de alguien</span><span><i class="legend-revealed"></i>Descubierto</span></div>
+      <div class="board-panel"><div id="board" class="board" role="group" aria-label="Tablero de 200 boletos"></div></div>
+      <p class="board-note">Cada boleto guarda una aportación única de $1 a $200 MXN.<br>Lo que descubres nos acerca un poco más al viaje.</p>
+    </section>
+  </main>
+  <footer><span class="brand-mark" aria-hidden="true">✦</span><p>GRACIAS POR SER PARTE DE ESTE VIAJE</p><small>Rifa Laptop · Viaje a Europa</small></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="scratch-dialog" class="scratch-dialog" aria-labelledby="scratch-title">
+    <div class="scratch-shell">
+      <div class="scratch-top"><span class="eyebrow">RIFA LAPTOP · EDICIÓN ESPECIAL</span><button id="close-scratch" class="round-button" aria-label="Volver al tablero">×</button></div>
+      <div class="scratch-intro"><span class="eyebrow" id="ticket-cell">BOLETO</span><h2 id="scratch-title">Un pequeño gesto.<br><em>Un gran destino.</em></h2></div>
+      <div class="gold-ticket">
+        <div class="ticket-topline"><span>RIFA DE UNA LAPTOP</span><span aria-hidden="true">✦</span><span id="ticket-number"></span></div>
+        <div class="scratch-window" id="scratch-window">
+          <div id="prize" class="prize" aria-live="polite"><span>TU APORTACIÓN</span><strong id="prize-amount"></strong><span>MXN · GRACIAS POR HACERLO POSIBLE</span></div>
+          <canvas id="scratch-canvas" aria-label="Raspa de lado a lado para descubrir tu aportación"></canvas>
+          <canvas id="particles" aria-hidden="true"></canvas>
+        </div>
+        <div class="ticket-bottomline"><span>UN VIAJE EMPIEZA CONTIGO</span><span aria-hidden="true">✧ ✧ ✧</span></div>
+      </div>
+      <p id="scratch-hint" class="scratch-hint">Desliza de lado a lado y descubre tu aportación</p>
+      <p id="scratch-error" class="error-message" role="alert"></p>
+      <button id="accessible-reveal" class="text-button accessible-reveal">Descubrir sin raspar</button>
+      <button id="return-board" class="gold-button return-board" hidden>Volver al tablero <span aria-hidden="true">↗</span></button>
+      <p class="scratch-footnote">Cada boleto nos acerca a Europa.</p>
+    </div>
+  </dialog>
+</body>
+</html>
