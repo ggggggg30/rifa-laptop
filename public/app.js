@@ -12,6 +12,7 @@ const messages={
   RESERVATION_EXPIRED:'Este boleto se liberó antes de comenzar. Vuelve al tablero y selecciónalo otra vez.',
   INVALID_RESERVATION:'La reserva ya no está disponible para esta sesión. Vuelve al tablero.',
   MAPPING_PENDING:'El organizador está conservando la distribución original. Las ventas aún no están abiertas.',
+  RAFFLE_CLOSED:'Las inscripciones ya se cerraron para el sorteo. No se pueden descubrir más boletos.',
   FORBIDDEN:'Esta cuenta no tiene acceso al tablero. Consulta al organizador.',
   RATE_LIMIT:'Hiciste varios intentos seguidos. Espera un momento y vuelve a intentarlo.',
 };
@@ -22,9 +23,14 @@ catch{clientId=crypto.randomUUID();}
 let api,user=null,stopRealtime=null,authGeneration=0,realtimeGeneration=0,rtReady=false,lastSync=0,snapshot=null,busy=false;
 let refreshing=false,refreshAgain=false,refreshTimer=0,toastTimer=0,lastCan=null;
 const buttons=new Map();
+// Authorization comes from xmas_access/get_board, never from a browser email comparison.
+const drawLink=document.createElement('a');drawLink.id='christmas-draw-link';drawLink.href='/sorteo.html';drawLink.className='gold-button';drawLink.textContent='Gran sorteo navideño ✦';drawLink.hidden=true;drawLink.style.margin='0 auto 24px';
+const closedNotice=document.createElement('p');closedNotice.id='registration-closed';closedNotice.className='notice';closedNotice.textContent='Inscripciones cerradas para el gran sorteo navideño. Puedes consultar los boletos ya descubiertos.';closedNotice.hidden=true;
+$('raffle').before(drawLink);$('raffle').prepend(closedNotice);
 
 const scratch=new ScratchExperience({
   async reveal(ticket){
+    if(snapshot?.sales_open===false)throw {friendly:messages.RAFFLE_CLOSED};
     if(!canAct())throw {friendly:'Necesitamos conexión con el tablero antes de descubrir el importe.'};
     try{const result=await api.reveal(ticket.cell,clientId,ticket.token);scheduleRefresh();return result;}
     catch(error){error.friendly=friendly(error);throw error;}
@@ -37,7 +43,7 @@ const scratch=new ScratchExperience({
   },
 });
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},6500);}
-function canAct(){return !!(user&&snapshot?.initialized&&navigator.onLine&&rtReady&&Date.now()-lastSync<30000&&!busy);}
+function canAct(){return !!(user&&snapshot?.initialized&&snapshot?.sales_open!==false&&navigator.onLine&&rtReady&&Date.now()-lastSync<30000&&!busy);}
 function updateConnection(){
   const synced=!!(user&&navigator.onLine&&rtReady&&Date.now()-lastSync<30000);
   $('connection').textContent=!user?'Acceso privado':synced?'En vivo':'Reconectando';
@@ -77,6 +83,7 @@ function validateBoard(data){
 function render(){
   const data=snapshot;let count=0,sum=0,available=0;
   $('staging-banner').hidden=data.environment!=='staging';
+  drawLink.hidden=data.draw_organizer!==true;closedNotice.hidden=data.sales_open!==false;
   for(const ticket of data.tickets){
     const button=buttons.get(ticket.id);button.className='ticket-cell '+ticket.status;
     const label=document.createElement('span'),mini=document.createElement('span');mini.className='mini';
@@ -99,7 +106,12 @@ async function refresh(){
     validateBoard(data);snapshot=data;lastSync=Date.now();render();
   }catch(error){
     lastSync=0;updateConnection();
-    if(String(error.message).includes('FORBIDDEN')){toast(messages.FORBIDDEN);await api.signOut();await changeSession(null);}
+    if(String(error.message).includes('FORBIDDEN')){
+      let access=null;try{access=await api.drawAccess();}catch{}
+      if(generation!==authGeneration)return;
+      if(access?.draw_organizer===true){drawLink.hidden=false;toast('Tu acceso al sorteo está autorizado. El acceso de venta se administra por separado.');}
+      else{drawLink.hidden=true;toast(messages.FORBIDDEN);await api.signOut();await changeSession(null);}
+    }
   }finally{refreshing=false;if(refreshAgain){refreshAgain=false;scheduleRefresh();}}
 }
 function startRealtime(){
@@ -114,13 +126,14 @@ function startRealtime(){
 async function changeSession(session){
   const uid=session?.user?.id||null;if(uid===user)return;
   authGeneration++;stopRealtime?.();stopRealtime=null;rtReady=false;lastSync=0;snapshot=null;user=uid;
-  $('logout').hidden=!user;$('raffle').hidden=true;$('login').hidden=!!user;$('staging-banner').hidden=true;
+  $('logout').hidden=!user;$('raffle').hidden=true;$('login').hidden=!!user;$('staging-banner').hidden=true;drawLink.hidden=true;closedNotice.hidden=true;
   if(!user){scratch.close(true);updateConnection();return;}
   startRealtime();await refresh();
 }
 async function selectTicket(cell){
   const ticket=snapshot?.tickets.find(t=>t.id===cell);if(!ticket)return;
   if(ticket.status==='revealed'){scratch.open({cell,amount:ticket.amount});return;}
+  if(snapshot?.sales_open===false){toast(messages.RAFFLE_CLOSED);return;}
   if(!canAct()){toast('Espera a que el tablero indique «En vivo» para elegir tu boleto.');return;}
   busy=true;updateConnection();
   try{
