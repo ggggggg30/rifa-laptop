@@ -1,5 +1,4 @@
-
-/** Producción: sin datos simulados ni importes ocultos. */
+/** Existing authentication and board shared with the Christmas event. No private keys. */
 export async function createBackend(config) {
   const {createClient} = await import('https://esm.sh/@supabase/supabase-js@2.120.1?bundle');
   const memory = new Map();
@@ -34,6 +33,18 @@ export async function createBackend(config) {
     subscribe(onChange,onStatus){
       const channel=client.channel('board-'+crypto.randomUUID())
         .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},onChange)
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'xmas_updates'},onChange)
+        .subscribe(status=>onStatus(status==='SUBSCRIBED'));
+      return ()=>{client.removeChannel(channel);};
+    },
+    async drawAccess(){return unwrap(await client.rpc('xmas_access'));},
+    async drawState(){return unwrap(await client.rpc('xmas_state'));},
+    async closeDraw(confirm,request){return unwrap(await client.rpc('xmas_close',{p_confirm:confirm,p_request:request}));},
+    async spinDraw(step,request){return unwrap(await client.rpc('xmas_spin',{p_step:step,p_request:request}));},
+    subscribeDraw(onChange,onStatus){
+      const channel=client.channel('four-lokoz-'+crypto.randomUUID())
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'xmas_updates'},onChange)
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'tickets'},onChange)
         .subscribe(status=>onStatus(status==='SUBSCRIBED'));
       return ()=>{client.removeChannel(channel);};
     },
