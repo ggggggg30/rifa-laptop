@@ -1,0 +1,27 @@
+name: Four Lokoz isolated checks
+on:
+  push:
+    branches: [main, feature/four-lokoz-navidad-20261224]
+    paths: ['public/**', 'tests/**', '.github/workflows/xmas-checks.yml']
+permissions:
+  contents: read
+jobs:
+  isolated-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check JavaScript and exact roulette stops
+        run: |
+          node --version
+          for file in public/*.js; do node --input-type=module --check < "$file"; done
+          node tests/xmas-core.test.mjs
+      - name: Install isolated browser test dependencies
+        run: |
+          python3 -m venv /tmp/four-lokoz-venv
+          /tmp/four-lokoz-venv/bin/pip install playwright==1.57.0
+          /tmp/four-lokoz-venv/bin/playwright install --with-deps chromium
+      - name: Run desktop and mobile flow with local synthetic backend
+        run: /tmp/four-lokoz-venv/bin/python tests/xmas_ui.py
