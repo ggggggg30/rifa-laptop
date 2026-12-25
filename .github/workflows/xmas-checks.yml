@@ -25,3 +25,6 @@ jobs:
           /tmp/four-lokoz-venv/bin/playwright install --with-deps chromium
       - name: Run desktop and mobile flow with local synthetic backend
         run: /tmp/four-lokoz-venv/bin/python tests/xmas_ui.py
+      - name: Verify public deployment without login or writes
+        if: github.ref == 'refs/heads/main'
+        run: /tmp/four-lokoz-venv/bin/python tests/public_smoke.py
